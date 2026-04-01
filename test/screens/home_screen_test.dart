@@ -1,0 +1,68 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:pam_2026_p6_ifs23033_topik/core/theme/app_theme.dart';
+import 'package:pam_2026_p6_ifs23033_topik/core/theme/theme_notifier.dart';
+import 'package:pam_2026_p6_ifs23033_topik/features/home/home_screen.dart';
+
+Widget buildHomeTest() {
+  final notifier = ThemeNotifier(initial: ThemeMode.light);
+  final router = GoRouter(routes: [
+    GoRoute(path: '/', builder: (_, __) => const HomeScreen()),
+  ]);
+
+  return ThemeProvider(
+    notifier: notifier,
+    child: MaterialApp.router(
+      theme: AppTheme.lightTheme,
+      routerConfig: router,
+    ),
+  );
+}
+
+void main() {
+  group('HomeScreen', () {
+    testWidgets('merender tanpa error', (tester) async {
+      await tester.pumpWidget(buildHomeTest());
+      await tester.pumpAndSettle();
+
+      expect(find.byType(HomeScreen), findsOneWidget);
+    });
+
+    testWidgets('menampilkan judul "Home" di AppBar', (tester) async {
+      await tester.pumpWidget(buildHomeTest());
+      await tester.pumpAndSettle();
+
+      expect(find.text('Home'), findsOneWidget);
+    });
+
+    testWidgets('menampilkan teks "Favorite Watches"', (tester) async {
+      await tester.pumpWidget(buildHomeTest());
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Favorite Watches'), findsOneWidget);
+    });
+
+    testWidgets('menampilkan minimal satu Card', (tester) async {
+      await tester.pumpWidget(buildHomeTest());
+      await tester.pumpAndSettle();
+
+      expect(find.byType(Card), findsWidgets);
+    });
+
+    testWidgets('menampilkan emoji jam tangan', (tester) async {
+      await tester.pumpWidget(buildHomeTest());
+      await tester.pumpAndSettle();
+
+      // Cek keberadaan setidaknya satu emoji jam
+      expect(find.textContaining('⌚'), findsWidgets);
+    });
+
+    testWidgets('tombol toggle light mode tersedia di AppBar', (tester) async {
+      await tester.pumpWidget(buildHomeTest());
+      await tester.pumpAndSettle();
+
+      expect(find.byIcon(Icons.light_mode_outlined), findsOneWidget);
+    });
+  });
+}
